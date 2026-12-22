@@ -1,0 +1,86 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Student Grade Analyzer</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+  <main class="container">
+    <header class="hero">
+      <div class="logo">SG</div>
+      <p class="eyebrow">PYTHON MINI PROJECT</p>
+      <h1>Student Grade Analyzer</h1>
+      <p class="subtitle">Enter marks, calculate academic performance, and generate a report.</p>
+    </header>
+
+    <section class="panel">
+      <h2>Student details</h2>
+      <form method="POST" action="/">
+        <div class="two-col">
+          <label>Student name
+            <input type="text" name="student_name" placeholder="e.g. Arun Kumar" required>
+          </label>
+          <label>Roll number
+            <input type="text" name="roll_no" placeholder="e.g. 23AIML001" required>
+          </label>
+        </div>
+
+        <h2 class="marks-heading">Subject marks <span>Maximum 100 each</span></h2>
+        <div class="marks-grid">
+          {% for subject in subjects %}
+          <label>{{ subject }}
+            <input type="number" name="mark_{{ loop.index0 }}" min="0" max="100"
+                   placeholder="0–100" required>
+          </label>
+          {% endfor %}
+        </div>
+        <button class="primary" type="submit">Analyze performance</button>
+      </form>
+      {% if error %}<div class="alert">{{ error }}</div>{% endif %}
+    </section>
+
+    {% if result %}
+    <section class="panel result-panel">
+      <div class="result-top">
+        <div>
+          <p class="eyebrow">ANALYSIS REPORT</p>
+          <h2>{{ result.name }}</h2>
+          <p class="muted">Roll number: {{ result.roll_no }}</p>
+        </div>
+        <div class="grade-badge"><strong>{{ result.grade }}</strong><span>Grade</span></div>
+      </div>
+      <div class="stats">
+        <div class="stat"><span>Total marks</span><strong>{{ result.total }} / 500</strong></div>
+        <div class="stat"><span>Average</span><strong>{{ result.average }}%</strong></div>
+        <div class="stat"><span>Result</span><strong class="{{ 'pass' if result.status == 'Pass' else 'fail' }}">{{ result.status }}</strong></div>
+      </div>
+      <h3>Subject-wise performance</h3>
+      <div class="subject-list">
+        {% for subject in result.subjects %}
+        <div class="subject-row">
+          <span>{{ subject }}</span><strong>{{ result.marks[loop.index0] }}/100</strong>
+          <div class="track"><div class="fill" style="width: {{ result.marks[loop.index0] }}%"></div></div>
+        </div>
+        {% endfor %}
+      </div>
+      {% if result.failed_subjects %}
+      <p class="alert">Needs improvement: {{ result.failed_subjects | join(', ') }}</p>
+      {% else %}
+      <p class="success">Great work! The student passed in all subjects.</p>
+      {% endif %}
+      <form method="POST" action="/download">
+        <input type="hidden" name="student_name" value="{{ result.name }}">
+        <input type="hidden" name="roll_no" value="{{ result.roll_no }}">
+        {% for mark in result.marks %}
+        <input type="hidden" name="mark_{{ loop.index0 }}" value="{{ mark }}">
+        {% endfor %}
+        <button class="secondary" type="submit">Download CSV report</button>
+      </form>
+    </section>
+    {% endif %}
+    <footer>Student Grade Analyzer · Built with Python and Flask</footer>
+  </main>
+</body>
+</html>
